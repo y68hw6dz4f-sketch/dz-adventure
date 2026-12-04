@@ -50,7 +50,28 @@
       <button id="submitBtn" type="submit">إرسال طلب الحجز</button><div id="status" role="status"></div>
     </form>
   </section>
-</main>
+<section class="panel" id="adminPanel">
+  <h2>لوحة إدارة DZ Adventure</h2>
+  <p>تسجيل دخول المدير</p>
+
+  <form id="adminLoginForm">
+    <label>البريد الإلكتروني</label>
+    <input id="adminEmail" type="email" required>
+
+    <label>كلمة المرور</label>
+    <input id="adminPassword" type="password" required>
+
+    <button id="adminLoginBtn" type="submit">دخول</button>
+  </form>
+
+  <div id="adminStatus"></div>
+
+  <div id="adminDashboard" hidden>
+    <button type="button" id="refreshBookingsBtn">تحديث الحجوزات</button>
+    <button type="button" id="adminLogoutBtn">تسجيل الخروج</button>
+    <div id="adminBookings"></div>
+  </div>
+</section></main>
 <footer>© <span id="year"></span> DZ Adventure</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
