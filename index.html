@@ -132,12 +132,42 @@
     const {data,error}=await supabaseClient.from("trips").select("*").eq("is_published",true).order("created_at",{ascending:false});
     if(error){showStatus(error.message);return;}tripsCache=data||[];renderTrips();
   }
-  document.getElementById("bookingForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){showStatus("أكمل إعداد Project URL وPublishable key أولاً.");return;}
-    const btn=document.getElementById("submitBtn"),w=words[currentLang];btn.disabled=true;btn.textContent=w.loading;
-    const payload={trip_id:document.getElementById("trip").value,customer_name:document.getElementById("name").value.trim(),phone:document.getElementById("phone").value.trim(),people_count:Number(document.getElementById("people").value),preferred_payment:document.getElementById("payment").value,customer_note:document.getElementById("note").value.trim(),status:"pending"};
-    const {error}=await supabaseClient.from("bookings").insert(payload);btn.disabled=false;btn.textContent=w.send;
-    if(error)showStatus(w.failed+" "+error.message);else{showStatus(w.success,true);e.target.reset();}
-  });
+  document.getElementById("bookingForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!supabaseClient){
+    showStatus("Supabase غير متصل.");
+    return;
+  }
+
+  const btn=document.getElementById("submitBtn");
+  const w=words[currentLang];
+  btn.disabled=true;
+  btn.textContent=w.loading;
+
+  try{
+    const payload={
+      trip_id:document.getElementById("trip").value,
+      customer_name:document.getElementById("name").value.trim(),
+      phone:document.getElementById("phone").value.trim(),
+      people_count:Number(document.getElementById("people").value),
+      preferred_payment:document.getElementById("payment").value,
+      customer_note:document.getElementById("note").value.trim(),
+      status:"pending"
+    };
+
+    const {error}=await supabaseClient.from("bookings").insert(payload);
+    if(error) throw error;
+
+    showStatus(w.success,true);
+    e.target.reset();
+
+  }catch(error){
+    showStatus(w.failed+" "+error.message);
+  }finally{
+    btn.disabled=false;
+    btn.textContent=w.send;
+  }
+});
   init();
 </script>
 </body>
