@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DZ Adventure | رحلات ومغامرات</title>
+  <style>
+    :root{--navy:#10243a;--teal:#0b8f87;--sand:#f4f1e8;--white:#fff;--muted:#64748b}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,Tahoma,sans-serif;background:var(--sand);color:var(--navy);line-height:1.6}
+    header{background:linear-gradient(120deg,#10243a,#176b70);color:white;padding:26px 18px 34px}
+    .wrap{max-width:900px;margin:auto;padding:0 16px}
+    nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .brand{font-size:22px;font-weight:800;letter-spacing:.4px}.tag{font-size:13px;opacity:.9}
+    .hero{padding:30px 0 8px}.hero h1{font-size:30px;line-height:1.25;margin:0 0 10px}.hero p{margin:0;max-width:600px;color:#e2eeee}
+    main{padding:24px 0 50px}.section-title{font-size:22px;margin:4px 0 14px}
+    .notice{background:#fff7df;border:1px solid #e8d49a;border-radius:12px;padding:12px 14px;margin:0 0 18px;font-size:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    .card,.panel{background:var(--white);border-radius:16px;padding:17px;box-shadow:0 5px 20px #10243a0d}
+    .card h3{margin:0 0 6px}.muted{color:var(--muted);font-size:14px}.price{font-weight:800;color:var(--teal);margin-top:10px}
+    .panel{margin-top:24px}.panel h2{margin:0 0 12px}
+    label{display:block;font-weight:700;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:white}
+    button{border:0;border-radius:11px;padding:13px 18px;background:var(--teal);color:white;font:inherit;font-weight:700;cursor:pointer;margin-top:14px;width:100%}
+    button:disabled{opacity:.6;cursor:wait}#status{margin-top:12px;font-size:14px}.empty{padding:18px;border:1px dashed #94a3b8;border-radius:12px;color:var(--muted)}
+    footer{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+    .topline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lang{background:#ffffff20;color:white;border:1px solid #ffffff55;border-radius:8px;padding:6px 9px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav><div><div class="brand">DZ ADVENTURE</div><div class="tag">اكتشف الجزائر معنا</div></div>
+      <div class="topline"><button class="lang" onclick="setLang('ar')">العربية</button><button class="lang" onclick="setLang('fr')">FR</button><button class="lang" onclick="setLang('en')">EN</button></div>
+    </nav>
+    <div class="hero"><h1 id="heroTitle">رحلاتك تبدأ من هنا</h1><p id="heroText">اكتشف أجمل الوجهات الجزائرية في رحلات يومية ورحلات مع المبيت.</p></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="notice" id="setupNotice">هذه نسخة أولية. لإظهار الرحلات الحقيقية واستقبال الحجوزات، يجب إدخال Project URL وPublishable key الخاصين بمشروع Supabase في الكود.</div>
+  <h2 class="section-title" id="tripsTitle">الرحلات المتاحة</h2>
+  <div id="trips" class="grid"><div class="empty">سيتم عرض الرحلات المنشورة هنا بعد ربط قاعدة البيانات.</div></div>
+  <section class="panel">
+    <h2 id="bookingTitle">احجز رحلتك</h2>
+    <form id="bookingForm">
+      <label for="trip" id="tripLabel">اختر الرحلة</label><select id="trip" required><option value="">اختر رحلة</option></select>
+      <label for="name" id="nameLabel">الاسم الكامل</label><input id="name" required minlength="2" maxlength="100" autocomplete="name">
+      <label for="phone" id="phoneLabel">رقم الهاتف</label><input id="phone" required minlength="6" maxlength="30" inputmode="tel" autocomplete="tel">
+      <label for="people" id="peopleLabel">عدد الأشخاص</label><input id="people" type="number" min="1" max="20" value="1" required>
+      <label for="payment" id="paymentLabel">طريقة الدفع المفضلة</label><select id="payment"><option value="on_arrival">الدفع عند الوصول</option><option value="online_later">الدفع الإلكتروني لاحقاً</option></select>
+      <label for="note" id="noteLabel">ملاحظة (اختياري)</label><textarea id="note" rows="3"></textarea>
+      <button id="submitBtn" type="submit">إرسال طلب الحجز</button><div id="status" role="status"></div>
+    </form>
+  </section>
+</main>
+<footer>© <span id="year"></span> DZ Adventure</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // ضع Project URL وPublishable key في السطرين التاليين قبل النشر.
+  const SUPABASE_URL = "PASTE_PROJECT_URL_HERE";
+  const SUPABASE_PUBLISHABLE_KEY = "PASTE_PUBLISHABLE_KEY_HERE";
+  let supabaseClient = null, tripsCache = [], currentLang = "ar";
+  const words = {
+    ar:{hero:"رحلاتك تبدأ من هنا",intro:"اكتشف أجمل الوجهات الجزائرية في رحلات يومية ورحلات مع المبيت.",notice:"هذه نسخة أولية. لإظهار الرحلات الحقيقية واستقبال الحجوزات، يجب إدخال Project URL وPublishable key الخاصين بمشروع Supabase في الكود.",trips:"الرحلات المتاحة",booking:"احجز رحلتك",choose:"اختر رحلة",name:"الاسم الكامل",phone:"رقم الهاتف",people:"عدد الأشخاص",payment:"طريقة الدفع المفضلة",arrival:"الدفع عند الوصول",later:"الدفع الإلكتروني لاحقاً",note:"ملاحظة (اختياري)",send:"إرسال طلب الحجز",loading:"جارٍ إرسال طلبك...",success:"تم إرسال طلب الحجز بنجاح. سنتواصل معك لتأكيده.",failed:"تعذر إرسال الحجز. تحقق من إعدادات الربط وحاول مجدداً.",empty:"لا توجد رحلات منشورة حالياً.",price:"السعر",day:"رحلة يومية",overnight:"رحلة مع المبيت"},
+    fr:{hero:"Vos aventures commencent ici",intro:"Découvrez les plus belles destinations d’Algérie avec des excursions à la journée ou avec nuitée.",notice:"Version initiale : ajoutez le Project URL et la Publishable key de Supabase dans le code pour activer les voyages et réservations.",trips:"Voyages disponibles",booking:"Réserver votre voyage",choose:"Choisir un voyage",name:"Nom complet",phone:"Téléphone",people:"Nombre de personnes",payment:"Mode de paiement préféré",arrival:"Paiement à l’arrivée",later:"Paiement en ligne plus tard",note:"Note (facultatif)",send:"Envoyer la demande",loading:"Envoi en cours...",success:"Demande envoyée. Nous vous contacterons pour confirmation.",failed:"Échec de l’envoi. Vérifiez la connexion et réessayez.",empty:"Aucun voyage publié pour le moment.",price:"Prix",day:"Excursion à la journée",overnight:"Voyage avec nuitée"},
+    en:{hero:"Your adventure starts here",intro:"Discover Algeria’s destinations with day trips and overnight trips.",notice:"Starter version: add your Supabase Project URL and Publishable key in the code to enable live trips and bookings.",trips:"Available trips",booking:"Book your trip",choose:"Choose a trip",name:"Full name",phone:"Phone number",people:"Number of people",payment:"Preferred payment",arrival:"Pay on arrival",later:"Online payment later",note:"Note (optional)",send:"Send booking request",loading:"Sending...",success:"Booking request sent. We will contact you to confirm.",failed:"Could not send booking. Check the connection and try again.",empty:"No published trips yet.",price:"Price",day:"Day trip",overnight:"Overnight trip"}
+  };
+  function setLang(lang){currentLang=lang;const w=words[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+    const ids={heroTitle:"hero",heroText:"intro",setupNotice:"notice",tripsTitle:"trips",bookingTitle:"booking",tripLabel:"choose",nameLabel:"name",phoneLabel:"phone",peopleLabel:"people",paymentLabel:"payment",noteLabel:"note",submitBtn:"send"};
+    Object.entries(ids).forEach(([id,key])=>document.getElementById(id).textContent=w[key]);
+    const pay=document.getElementById("payment");pay.options[0].text=w.arrival;pay.options[1].text=w.later;renderTrips();
+  }
+  function showStatus(msg,ok=false){const el=document.getElementById("status");el.textContent=msg;el.style.color=ok?"#087f5b":"#b42318";}
+  function renderTrips(){const box=document.getElementById("trips"),sel=document.getElementById("trip"),w=words[currentLang];box.innerHTML="";sel.innerHTML=`<option value="">${w.choose}</option>`;
+    if(!tripsCache.length){box.innerHTML=`<div class="empty">${w.empty}</div>`;return;}
+    tripsCache.forEach(t=>{const title=t["title_"+currentLang]||t.title_ar||t.destination;const desc=t["description_"+currentLang]||t.description_ar||"";const card=document.createElement("article");card.className="card";const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.className="muted";p.textContent=desc;const type=document.createElement("div");type.className="muted";type.textContent=t.trip_type==="day"?w.day:w.overnight;const price=document.createElement("div");price.className="price";price.textContent=t.price_dzd==null?"":`${w.price}: ${t.price_dzd} DZD`;card.append(h,p,type,price);box.append(card);const opt=document.createElement("option");opt.value=t.id;opt.textContent=title;sel.append(opt);});
+  }
+  async function init(){document.getElementById("year").textContent=new Date().getFullYear();
+    if(SUPABASE_URL.startsWith("PASTE_")||SUPABASE_PUBLISHABLE_KEY.startsWith("PASTE_")||!window.supabase){return;}
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    const {data,error}=await supabaseClient.from("trips").select("*").eq("is_published",true).order("created_at",{ascending:false});
+    if(error){showStatus(error.message);return;}tripsCache=data||[];renderTrips();
+  }
+  document.getElementById("bookingForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){showStatus("أكمل إعداد Project URL وPublishable key أولاً.");return;}
+    const btn=document.getElementById("submitBtn"),w=words[currentLang];btn.disabled=true;btn.textContent=w.loading;
+    const payload={trip_id:document.getElementById("trip").value,customer_name:document.getElementById("name").value.trim(),phone:document.getElementById("phone").value.trim(),people_count:Number(document.getElementById("people").value),preferred_payment:document.getElementById("payment").value,customer_note:document.getElementById("note").value.trim(),status:"pending"};
+    const {error}=await supabaseClient.from("bookings").insert(payload);btn.disabled=false;btn.textContent=w.send;
+    if(error)showStatus(w.failed+" "+error.message);else{showStatus(w.success,true);e.target.reset();}
+  });
+  init();
+</script>
+</body>
+</html>
