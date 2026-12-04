@@ -113,7 +113,7 @@ async function loadTrips() {
     return;
   }
 
-  console.log('Trips:', data);
+  alert(error ? error.message : 'تم الاتصال! عدد الرحلات: ' + data.length);
 }
 
 loadTrips();
