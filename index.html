@@ -69,18 +69,63 @@
     const pay=document.getElementById("payment");pay.options[0].text=w.arrival;pay.options[1].text=w.later;renderTrips();
   }
   function showStatus(msg,ok=false){const el=document.getElementById("status");el.textContent=msg;el.style.color=ok?"#087f5b":"#b42318";}
-  function renderTrips(){const box=document.getElementById("trips"),sel=document.getElementById("trip"),w=words[currentLang];box.innerHTML="";sel.innerHTML=`<option value="">${w.choose}</option>`;
-    if(!tripsCache.length){box.innerHTML=`<div class="empty">${w.empty}</div>`;return;}
-    tripsCache.forEach(t=>{const title=t["title_"+currentLang]||t.title_ar||t.destination;const desc=t["description_"+currentLang]||t.description_ar||"";const card=document.createElement("article");card.className="card";const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.className="muted";p.textContent=desc;const type=document.createElement("div");type.className="muted";type.textContent=t.trip_type==="day"?w.day:w.overnight;const price=document.createElement("div");price.className="price";price.textContent=t.price_dzd==null?"":`${w.price}: ${t.price_dzd} DZD`;card.append(img,h,p,type,price);box.append(card);const opt=document.createElement("option");opt.value=t.id;opt.textContent=title;sel.append(opt);});
-    const img=document.createElement("img");
-img.src=t["Image url"]||t.image_url||"";
-img.alt=title;
-img.style.width="100%";
-img.style.height="200px";
-img.style.objectFit="cover";
-img.style.borderRadius="12px";
-if(img.src) card.append(img);
+  function renderTrips(){
+  const box=document.getElementById("trips");
+  const sel=document.getElementById("trip");
+  const w=words[currentLang];
+
+  box.innerHTML="";
+  sel.innerHTML=`<option value="">${w.choose}</option>`;
+
+  if(!tripsCache.length){
+    box.innerHTML=`<div class="empty">${w.empty}</div>`;
+    return;
   }
+
+  tripsCache.forEach(t=>{
+    const title=t["title_"+currentLang]||t.title_ar||t.destination||"";
+    const desc=t["description_"+currentLang]||t.description_ar||"";
+
+    const card=document.createElement("article");
+    card.className="card";
+
+    const imageUrl=t["Image url"]||t.image_url||"";
+
+    if(imageUrl){
+      const img=document.createElement("img");
+      img.src=imageUrl;
+      img.alt=title;
+      img.style.width="100%";
+      img.style.height="200px";
+      img.style.objectFit="cover";
+      img.style.borderRadius="12px";
+      card.append(img);
+    }
+
+    const h=document.createElement("h3");
+    h.textContent=title;
+
+    const p=document.createElement("p");
+    p.className="muted";
+    p.textContent=desc;
+
+    const type=document.createElement("div");
+    type.className="muted";
+    type.textContent=t.trip_type==="day"?w.day:w.overnight;
+
+    const price=document.createElement("div");
+    price.className="price";
+    price.textContent=t.price_dzd==null?"":`${w.price}: ${t.price_dzd} DZD`;
+
+    card.append(h,p,type,price);
+    box.append(card);
+
+    const opt=document.createElement("option");
+    opt.value=t.id;
+    opt.textContent=title;
+    sel.append(opt);
+  });
+}
   async function init(){document.getElementById("year").textContent=new Date().getFullYear();
     if(SUPABASE_URL.startsWith("PASTE_")||SUPABASE_PUBLISHABLE_KEY.startsWith("PASTE_")||!window.supabase){return;}
     supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
