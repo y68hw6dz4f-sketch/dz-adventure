@@ -87,35 +87,6 @@
   });
   init();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const SUPABASE_URL = "ضع API URL هنا";
-const SUPABASE_KEY = "ضع Publishable key هنا";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-</script>
-<script>
-console.log("Supabase client:", supabaseClient);
-</script>
-<script>
-async function loadTrips() {
-  const { data, error } = await supabaseClient
-    .from('Trip')
-    .select('*')
-    .eq('Is published', true);
-
-  if (error) {
-    console.error('Trip error:', error);
-    return;
-  }
-
-  alert(error ? error.message : 'تم الاتصال! عدد الرحلات: ' + data.length);
-}
-
 loadTrips();
 </script>
 </body>
