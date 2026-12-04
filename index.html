@@ -90,6 +90,100 @@
     const pay=document.getElementById("payment");pay.options[0].text=w.arrival;pay.options[1].text=w.later;renderTrips();
   }
   function showStatus(msg,ok=false){const el=document.getElementById("status");el.textContent=msg;el.style.color=ok?"#087f5b":"#b42318";}
+  const ADMIN_UID = "a6fb276e-9566-4178-8922-3f88566e7234";
+
+function adminMessage(msg, ok=false) {
+  const el = document.getElementById("adminStatus");
+  el.textContent = msg;
+  el.style.color = ok ? "green" : "red";
+}
+
+async function loadBookings() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user || user.id !== ADMIN_UID) {
+    adminMessage("غير مسموح بهذا الحساب.");
+    return;
+  }
+
+  const box = document.getElementById("adminBookings");
+  box.textContent = "جارٍ تحميل الحجوزات...";
+
+  const { data, error } = await supabaseClient
+    .from("bookings")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    box.textContent = "";
+    adminMessage("تعذر تحميل الحجوزات: " + error.message);
+    return;
+  }
+
+  box.textContent = "";
+
+  if (!data.length) {
+    box.textContent = "لا توجد حجوزات.";
+    return;
+  }
+
+  data.forEach(b => {
+    const item = document.createElement("div");
+    item.className = "card";
+
+    const p = document.createElement("p");
+    p.textContent =
+      "الاسم: " + b.customer_name +
+      " | الهاتف: " + b.phone +
+      " | الأشخاص: " + b.people_count +
+      " | الحالة: " + b.status;
+
+    item.appendChild(p);
+    box.appendChild(item);
+  });
+
+  adminMessage("تم تحميل الحجوزات بنجاح.", true);
+}
+
+document.getElementById("adminLoginForm")
+.addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+
+  const { data, error } = await supabaseClient.auth
+    .signInWithPassword({ email, password });
+
+  if (error) {
+    adminMessage("فشل تسجيل الدخول. تحقق من البيانات.");
+    return;
+  }
+
+  if (data.user.id !== ADMIN_UID) {
+    await supabaseClient.auth.signOut();
+    adminMessage("هذا الحساب ليس حساب المدير.");
+    return;
+  }
+
+  document.getElementById("adminLoginForm").hidden = true;
+  document.getElementById("adminDashboard").hidden = false;
+  document.getElementById("adminPassword").value = "";
+
+  await loadBookings();
+});
+
+document.getElementById("refreshBookingsBtn")
+.addEventListener("click", loadBookings);
+
+document.getElementById("adminLogoutBtn")
+.addEventListener("click", async () => {
+  await supabaseClient.auth.signOut();
+  document.getElementById("adminDashboard").hidden = true;
+  document.getElementById("adminLoginForm").hidden = false;
+  document.getElementById("adminLoginForm").reset();
+  adminMessage("تم تسجيل الخروج.", true);
+});
   function renderTrips(){
   const box=document.getElementById("trips");
   const sel=document.getElementById("trip");
