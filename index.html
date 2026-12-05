@@ -172,7 +172,7 @@ async function loadBookings() {
     rejectBtn.style.background = "#b42318";
     rejectBtn.disabled = b.status === "rejected";
     rejectBtn.onclick = () =>
-      updateBookingStatus(b.id, "rejected");
+      updateBookingStatus(b.id, "cancelled");
 
     item.append(p, confirmBtn, rejectBtn);
     box.appendChild(item);
