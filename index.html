@@ -98,6 +98,29 @@ function adminMessage(msg, ok=false) {
   el.style.color = ok ? "green" : "red";
 }
 
+
+async function updateBookingStatus(bookingId, status) {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user || user.id !== ADMIN_UID) {
+    adminMessage("غير مسموح بهذا الحساب.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("bookings")
+    .update({ status: status })
+    .eq("id", bookingId);
+
+  if (error) {
+    adminMessage("فشل تحديث الحجز: " + error.message);
+    return;
+  }
+
+  adminMessage("تم تحديث حالة الحجز بنجاح.", true);
+  await loadBookings();
+}
+
 async function loadBookings() {
   const { data: { user } } = await supabaseClient.auth.getUser();
 
@@ -122,7 +145,7 @@ async function loadBookings() {
 
   box.textContent = "";
 
-  if (!data.length) {
+  if (!data || data.length === 0) {
     box.textContent = "لا توجد حجوزات.";
     return;
   }
@@ -138,12 +161,26 @@ async function loadBookings() {
       " | الأشخاص: " + b.people_count +
       " | الحالة: " + b.status;
 
-    item.appendChild(p);
+    const confirmBtn = document.createElement("button");
+    confirmBtn.textContent = "تأكيد الحجز";
+    confirmBtn.disabled = b.status === "confirmed";
+    confirmBtn.onclick = () =>
+      updateBookingStatus(b.id, "confirmed");
+
+    const rejectBtn = document.createElement("button");
+    rejectBtn.textContent = "رفض الحجز";
+    rejectBtn.style.background = "#b42318";
+    rejectBtn.disabled = b.status === "rejected";
+    rejectBtn.onclick = () =>
+      updateBookingStatus(b.id, "rejected");
+
+    item.append(p, confirmBtn, rejectBtn);
     box.appendChild(item);
   });
 
   adminMessage("تم تحميل الحجوزات بنجاح.", true);
 }
+
 
 document.getElementById("adminLoginForm")
 .addEventListener("submit", async e => {
